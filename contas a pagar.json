@@ -1,0 +1,215 @@
+{
+  "name": "contas a pagar",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        224
+      ],
+      "id": "c3942e34-c12c-492d-861c-2f007c4a840c",
+      "name": "Iniciar processo manualmente"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "Conta",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        -16
+      ],
+      "id": "bf015399-472f-4fe3-9649-1da1f0cba651",
+      "name": "Get many rows",
+      "credentials": {
+        "supabaseApi": {
+          "id": "AuUUrc2ikIYiH4VF",
+          "name": "Supabase account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a808ddc4-22ec-4e09-8301-038db61ff476",
+              "leftValue": "={{ $json.pago }}",
+              "rightValue": "=FALSE",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "d41b623f-b22f-4bf5-b9f3-950515f1794f",
+              "leftValue": "={{ $json.data_vencimento }}",
+              "rightValue": "={{new Date().toISOString().slice(0, 10);}}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -64,
+        -16
+      ],
+      "id": "8095ae28-0e3c-4e54-9e42-c9c8081a1a5e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=Sua conta {{ $json.descricao }} no valor de {{ $json.valor }} vence hoje. ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        352,
+        -112
+      ],
+      "id": "1d22b151-a937-4da9-ae88-b0c59f6f9c12",
+      "name": "Alerta no discord",
+      "webhookId": "7395e733-9dba-4aeb-81a1-4c1b61b8f7c3",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "fkcORPN6VrxMj0XT",
+          "name": "Discord Webhook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eb3f0faf-183b-4b9e-9909-7fcb911cfcc5",
+              "name": "descricao",
+              "value": "={{ $json.descricao }}",
+              "type": "string"
+            },
+            {
+              "id": "3903ce38-bd91-4477-8a79-416f2ebd4728",
+              "name": "valor",
+              "value": "={{ $json.valor }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        144,
+        -112
+      ],
+      "id": "31bc3ecd-089c-423e-851e-5a3dda7ecc74",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -512,
+        -16
+      ],
+      "id": "1faef5ae-3f44-4cb1-989c-553315b4aeee",
+      "name": "Calendarizado para a cada 2min"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Iniciar processo manualmente": {
+      "main": [
+        []
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Alerta no discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendarizado para a cada 2min": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "91a5aa41-3329-4510-913e-0df54dab8bf0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "07d6321ed2f6f9f1a21c6f6e52973ad5cc8420ad0c8c0eaa39897f8fa0fec7ce"
+  },
+  "id": "0ReHf58BLWrUBZow",
+  "tags": []
+}
